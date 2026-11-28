@@ -11,7 +11,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Tenant records with active/suspended state, roles, non-admin explicit
-  permissions, model access, rate limits, and system-tenant protection.
+  permissions, model access, rate limits, and system-tenant protection. Tenant
+  IDs use the collection form `tenant_<3-63 character slug>`.
 - API keys generated with `secrets.token_urlsafe(32)` and stored only as
   Argon2id hashes, with one-time plaintext display, prefix identification,
   expiry, immediate revocation, rotation with grace, last-used tracking, and
