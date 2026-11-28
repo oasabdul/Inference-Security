@@ -10,8 +10,8 @@ from urllib.parse import urlsplit
 
 from .errors import InvalidRequest
 
-TENANT_SLUG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])?$")
-TENANT_ID_RE = re.compile(r"^tenant_[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])?$")
+TENANT_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
+TENANT_ID_RE = re.compile(r"^tenant_[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
 REQUEST_ID_RE = re.compile(r"^req_[0-9a-f]{32}$")
 KEY_ID_RE = re.compile(r"^key_[0-9a-f]{32}$")
 EVENT_ID_RE = re.compile(r"^evt_[0-9a-f]{32}$")
