@@ -1,0 +1,1 @@
+"""Integration tests require external services or binaries and are skipped by default."""

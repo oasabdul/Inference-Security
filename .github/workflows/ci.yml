@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Create environment
+        run: uv venv --python ${{ matrix.python-version }}
+      - name: Install
+        run: uv pip install -e '.[dev]'
+      - name: Lockfile check
+        run: uv lock --check
+      - name: Lint
+        run: uv run ruff check .
+      - name: Type check
+        run: uv run mypy src
+      - name: Validate example configuration
+        run: uv run inference-security validate --config examples/config/security.yaml --json
+      - name: Tests (external integrations excluded)
+        run: uv run pytest -m "not integration" -q
+      - name: Demo (offline)
+        run: uv run inference-security demo
+      - name: Build package
+        run: uv build
+
+  rego:
+    name: Rego policies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install OPA
+        run: |
+          curl -fsSL -o /tmp/opa https://openpolicyagent.org/downloads/v1.7.1/opa_linux_amd64_static
+          sudo install -m 0755 /tmp/opa /usr/local/bin/opa
+          opa version
+      - name: OPA policy tests
+        run: opa test policies/ -v
+      - name: Set up Python environment
+        run: |
+          uv venv
+          uv pip install -e '.[dev]'
+      - name: OPA integration test
+        run: uv run pytest tests/integration/test_opa.py -q
+
+  scan:
+    name: Deployment configuration scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Create environment
+        run: |
+          uv venv
+          uv pip install -e '.[dev]'
+      - name: Scan hardened deployment example
+        run: uv run inference-security scan --path deploy/docker --format text

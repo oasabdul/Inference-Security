@@ -1,0 +1,43 @@
+apiVersion: pai/v1
+kind: SecurityConfig
+metadata:
+  name: postgres-with-opa
+spec:
+  service:
+    host: 0.0.0.0
+    port: 8443
+    require_tls: false
+    trust_forwarded_for: true
+    hsts_enabled: true
+  database:
+    # Prefer SECURITY_DATABASE_URL from a secret manager. The default is a
+    # non-functional placeholder so this example still validates offline.
+    url: ${SECURITY_DATABASE_URL:-postgresql+psycopg://security:REPLACE_ME@127.0.0.1:5432/security}
+  auth:
+    argon2_time_cost: 3
+    argon2_memory_cost_kib: 65536
+    argon2_parallelism: 2
+  security:
+    admin_allowed_cidrs:
+      - 10.0.0.0/8
+      - 127.0.0.1/32
+  audit:
+    backend: database
+    retention_days: 180
+  policy:
+    engine: opa
+    opa_url: http://127.0.0.1:8181
+    opa_decision_path: pai/authz/decision
+    opa_timeout_seconds: 2
+  vault:
+    enabled: true
+    addr: https://vault.example.internal
+    token_env: VAULT_TOKEN
+    mount: secret
+  rate_limit:
+    enabled: true
+    default_rpm: 120
+    unauthenticated_rpm: 30
+  logging:
+    level: info
+    format: json

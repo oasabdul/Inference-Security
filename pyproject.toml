@@ -1,0 +1,113 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "inference-security"
+version = "0.1.0"
+description = "Tenant isolation, hashed API keys, policy authorization, and audit logging for private AI inference"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Abdul Rahman", email = "190158228+oasabdul@users.noreply.github.com" }]
+keywords = ["ai-infrastructure", "security", "tenant-isolation", "rbac", "audit", "opa"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: System Administrators",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Typing :: Typed",
+]
+dependencies = [
+  "typer>=0.12,<1",
+  "pydantic>=2.7,<3",
+  "PyYAML>=6.0.1,<7",
+  "fastapi>=0.111,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "sqlalchemy>=2.0.30,<3",
+  "alembic>=1.13,<2",
+  "psycopg[binary]>=3.1,<4",
+  "argon2-cffi>=23.1,<26",
+  "httpx>=0.27,<1",
+  "prometheus-client>=0.20,<1",
+  "rich>=13.7,<15",
+]
+
+[project.optional-dependencies]
+redis = ["redis>=5,<7"]
+dev = [
+  "pytest>=8,<9",
+  "pytest-asyncio>=0.23,<2",
+  "ruff>=0.6,<1",
+  "mypy>=1.10,<2",
+  "types-PyYAML>=6.0,<7",
+  "httpx>=0.27,<1",
+  "build>=1.2,<2",
+]
+
+[project.scripts]
+inference-security = "inference_security.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/oasabdul/inference-security"
+Documentation = "https://github.com/oasabdul/inference-security/tree/main/docs"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/inference_security"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/tests",
+  "/policies",
+  "/docs",
+  "/deploy",
+  "/examples",
+  "/pyproject.toml",
+  "/README.md",
+  "/LICENSE",
+  "/CHANGELOG.md",
+  "/CONTRIBUTING.md",
+  "/SECURITY.md",
+  "/VERSION",
+  "/alembic.ini",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = [
+  "E501",      # long docstrings and URLs are accepted
+  "B008",      # FastAPI dependency defaults are idiomatic
+  "SIM105",    # explicit try/except can be clearer around security paths
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011", "S101"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+asyncio_mode = "auto"
+filterwarnings = [
+  "ignore::starlette.exceptions.StarletteDeprecationWarning",
+]
+markers = [
+  "integration: requires PostgreSQL, Vault, OPA, Trivy, cosign, or network access; skipped by default",
+  "gpu: requires GPU hardware; skipped in normal CI",
+]
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_configs = true
+check_untyped_defs = true
+no_implicit_optional = true
+ignore_missing_imports = true
+exclude = ["src/inference_security/migrations"]

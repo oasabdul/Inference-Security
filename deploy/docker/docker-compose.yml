@@ -1,0 +1,70 @@
+# Production-oriented Compose example. This is an example, not a hardened
+# platform. Run migrations separately and deliver the one-time admin key to a
+# secrets manager; never start this stack with an untrusted .env file.
+#
+# Usage:
+#   export POSTGRES_PASSWORD="$(openssl rand -base64 32)"
+#   docker compose -f deploy/docker/docker-compose.yml up -d --build
+#
+# docker compose interpolation fails if required variables are unset. Values
+# below are references, never committed secrets.
+
+services:
+  security-api:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    image: ghcr.io/oasabdul/inference-security:0.1.0
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    environment:
+      SECURITY_DATABASE_URL: postgresql+psycopg://security:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/security
+      PAI_LOG_FORMAT: json
+      PAI_LOG_LEVEL: info
+      # Deployment marker for the static scanner. Authentication is always
+      # required by inference-security; this variable is not a bypass.
+      AUTH_MODE: bearer
+    ports:
+      - "127.0.0.1:8443:8443"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+      - admin
+    volumes:
+      - security-data:/data
+
+  db:
+    image: postgres:16.4-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: security
+      POSTGRES_USER: security
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U security -d security"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+networks:
+  backend:
+    internal: true
+  admin:
+    name: inference-security-admin
+
+volumes:
+  postgres-data:
+  security-data:

@@ -1,0 +1,64 @@
+apiVersion: pai/v1
+kind: SecurityConfig
+metadata:
+  name: local-development
+spec:
+  service:
+    name: inference-security
+    host: 127.0.0.1
+    port: 8443
+    max_body_bytes: 1048576
+    security_headers: true
+    hsts_enabled: false
+    require_tls: false
+    trust_forwarded_for: false
+  database:
+    url: sqlite:///./inference-security.db
+    auto_create: false
+    echo: false
+  auth:
+    key_prefix_length: 8
+    argon2_time_cost: 3
+    argon2_memory_cost_kib: 65536
+    argon2_parallelism: 2
+    argon2_hash_len: 32
+    argon2_salt_len: 16
+    last_used_update_seconds: 60
+    max_key_lifetime_days: 365
+    default_key_lifetime_days: 90
+  security:
+    admin_allowed_cidrs: []
+    protect_system_tenant: true
+  audit:
+    backend: database
+    retention_days: 90
+    max_metadata_bytes: 8192
+  policy:
+    engine: python
+    opa_url: http://127.0.0.1:8181
+    opa_decision_path: pai/authz/decision
+    opa_timeout_seconds: 5
+  vault:
+    enabled: false
+    token_env: VAULT_TOKEN
+    mount: secret
+    timeout_seconds: 5
+    verify_tls: true
+  rate_limit:
+    enabled: true
+    default_rpm: 120
+    unauthenticated_rpm: 60
+  bootstrap:
+    admin_tenant_id: tenant_system
+    admin_key_name: bootstrap-admin
+    create_admin_key: true
+  scan:
+    trivy_binary: trivy
+    cosign_binary: cosign
+    timeout_seconds: 120
+    allow_public_targets: false
+    max_files: 500
+    max_file_bytes: 1048576
+  logging:
+    level: info
+    format: json

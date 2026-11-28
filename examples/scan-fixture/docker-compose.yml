@@ -1,0 +1,13 @@
+# INTENTIONALLY INSECURE SCANNER FIXTURE — NOT FOR DEPLOYMENT.
+# This file contains fake values used only to demonstrate security findings.
+services:
+  security-api:
+    image: ghcr.io/example/security-api:latest
+    privileged: true
+    network_mode: host
+    environment:
+      DEMO_PASSWORD: fake-demo-password-not-a-real-secret
+    ports:
+      - "0.0.0.0:8443:8443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro

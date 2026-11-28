@@ -1,0 +1,19 @@
+{
+  "principal": {
+    "tenant_id": "tenant_acme",
+    "key_id": "key_0123456789abcdef0123456789abcdef",
+    "roles": ["tenant_admin"],
+    "permissions": [],
+    "scopes": ["tenant:read", "key:create", "model:invoke"],
+    "model_access": ["chat"],
+    "is_admin": false
+  },
+  "action": "tenant:read",
+  "resource": {
+    "type": "tenant",
+    "tenant_id": "tenant_acme",
+    "id": "tenant_acme",
+    "model": null,
+    "attributes": {}
+  }
+}

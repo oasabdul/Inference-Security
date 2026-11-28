@@ -1,0 +1,53 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: inference-security-config
+  namespace: inference-security
+data:
+  config.yaml: |
+    apiVersion: pai/v1
+    kind: SecurityConfig
+    metadata:
+      name: kubernetes
+    spec:
+      service:
+        name: inference-security
+        host: 0.0.0.0
+        port: 8443
+        max_body_bytes: 1048576
+        security_headers: true
+        hsts_enabled: true
+        require_tls: false
+        trust_forwarded_for: true
+      database:
+        # Injected from the Kubernetes Secret as an environment variable. The
+        # value is never stored in this ConfigMap.
+        url: ${SECURITY_DATABASE_URL}
+        auto_create: false
+      auth:
+        argon2_time_cost: 3
+        argon2_memory_cost_kib: 65536
+        argon2_parallelism: 2
+        default_key_lifetime_days: 90
+        max_key_lifetime_days: 365
+      security:
+        admin_allowed_cidrs: []
+        protect_system_tenant: true
+      audit:
+        backend: database
+        retention_days: 90
+      policy:
+        engine: python
+        opa_url: http://opa.inference-security.svc:8181
+      vault:
+        enabled: false
+      rate_limit:
+        enabled: true
+        default_rpm: 120
+        unauthenticated_rpm: 30
+      bootstrap:
+        admin_tenant_id: tenant_system
+        admin_key_name: bootstrap-admin
+      logging:
+        level: info
+        format: json

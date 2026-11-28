@@ -1,0 +1,24 @@
+# ufw example for a single inference-security host.
+# Adjust interface names and operator CIDRs before applying. This is a
+# template, not an automatic hardening tool.
+
+# Default deny inbound, allow outbound.
+ufw default deny incoming
+ufw default allow outgoing
+
+# Administrative SSH only from the operator network.
+ufw allow from 10.0.0.0/8 to any port 22 proto tcp
+
+# Public HTTPS only through the reverse proxy.
+ufw allow 443/tcp
+
+# inference-security and PostgreSQL remain loopback/private. Do not open 8443,
+# 5432, 8181 (OPA), or 8200 (Vault) to the internet.
+ufw allow in on lo to any port 8443 proto tcp
+ufw allow in on lo to any port 5432 proto tcp
+
+# Monitoring scrape from a dedicated monitoring network.
+ufw allow from 10.20.0.0/16 to any port 8443 proto tcp
+
+ufw logging on
+ufw status verbose
