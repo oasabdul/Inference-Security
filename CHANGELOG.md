@@ -6,6 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- `inference-security audit export --format csv|json [--output FILE]
+  [--tenant TENANT] [--since DATE]` with a stable CSV header or documented JSON
+  envelope, tenant-scoped and admin authorization through the existing audit
+  query path, serialization-time redaction, atomic 0600 file writes, stdout
+  support, validated formats/windows, and `--token-stdin` for tenant-scoped keys.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
@@ -48,5 +56,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Logical tenant isolation is explicitly documented as distinct from GPU,
   process, memory, and physical isolation. No such guarantees are claimed.
 
-[Unreleased]: https://github.com/oasabdul/inference-security/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/oasabdul/inference-security/releases/tag/v0.1.0
+[Unreleased]: https://github.com/oasabdul/Inference-Security/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/oasabdul/Inference-Security/releases/tag/v0.1.0

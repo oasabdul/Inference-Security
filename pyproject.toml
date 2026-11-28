@@ -53,8 +53,8 @@ dev = [
 inference-security = "inference_security.cli:app"
 
 [project.urls]
-Homepage = "https://github.com/oasabdul/inference-security"
-Documentation = "https://github.com/oasabdul/inference-security/tree/main/docs"
+Homepage = "https://github.com/oasabdul/Inference-Security"
+Documentation = "https://github.com/oasabdul/Inference-Security/tree/main/docs"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/inference_security"]

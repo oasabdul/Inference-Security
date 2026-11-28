@@ -44,6 +44,8 @@ optional and are not required to install, test, or run the demo.
   closed.
 - Append-only database audit events with recursive redaction, tenant-scoped
   queries, admin queries, configurable retention, and an optional JSONL fallback.
+- Tenant-scoped audit export to stable CSV or a documented JSON envelope, with
+  atomic file writes and a local-admin or tenant-key authorization path.
 - FastAPI service exposing tenant, key, authentication, authorization, audit,
   health, readiness, metrics, and declared config-change endpoints.
 - Optional Vault KV v2 read client with token from environment; values are never

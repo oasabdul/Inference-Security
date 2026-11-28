@@ -89,7 +89,30 @@ CLI:
 inference-security audit query --config config.yaml --tenant tenant_acme --json
 ```
 
-The CLI local operator is an all-tenant administrative principal.
+The CLI local operator is an all-tenant administrative principal. Tenant-scoped
+principals reach the same authorization path through the HTTP API or through
+`audit export --token-stdin`, which authenticates the supplied key but cannot
+export another tenant.
+
+### Export
+
+```bash
+inference-security audit export --config config.yaml --format csv \
+  --tenant tenant_acme --since 2026-01-01 --output audit-tenant_acme.csv
+
+inference-security audit export --config config.yaml --format json \
+  --tenant tenant_acme > audit-tenant_acme.json
+```
+
+CSV has a stable header:
+`event_id,timestamp,actor_type,actor_tenant_id,actor_key_id,action,resource_type,resource_id,resource_tenant_id,result,source_ip,request_id,metadata`.
+The metadata field is compact, key-sorted JSON. Empty exports still emit the
+header. JSON uses the envelope documented in `docs/usage.md`:
+`schema_version`, `format`, `redacted`, `tenant_scope`, `since`, `events`, and
+`count`. File output is atomic (temporary file in the destination directory,
+0600, `fsync`, replace). Metadata is re-redacted at serialization time; exports
+do not contain plaintext API keys, hashes, prompts, completions, or credential
+patterns.
 
 ## Retention
 
@@ -113,7 +136,8 @@ Audit data is not prompts or completions. Export via:
 
 - database read replica/logical replication to a SIEM pipeline;
 - JSONL file shipping (Fluent Bit/Vector/Filebeat) with read-only permissions;
-- periodic export with `GET /v1/audit` into an append-only store.
+- periodic `inference-security audit export` into an append-only store, or
+  `GET /v1/audit` with your own serializer.
 
 Do not give the shipping identity the ability to modify audit storage. Protect
 export credentials as secrets. Verify that redaction is enabled before shipping;

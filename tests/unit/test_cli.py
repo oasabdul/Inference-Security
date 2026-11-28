@@ -203,6 +203,163 @@ def test_cli_key_lifecycle_authenticate_and_audit(tmp_path):
     assert "$argon2" not in dumped
 
 
+def test_cli_audit_export_csv_json_scoping_and_errors(tmp_path):
+    from inference_security.export import CSV_COLUMNS
+
+    path = write_cli_config(tmp_path)
+    migrate(path)
+    for tenant_id, name in (("acme", "Acme"), ("globex", "Globex")):
+        created = invoke(
+            "tenant",
+            "create",
+            "--config",
+            str(path),
+            "--id",
+            tenant_id,
+            "--name",
+            name,
+            "--roles",
+            "tenant_admin",
+            "--models",
+            "chat",
+        )
+        assert created.exit_code == 0, created.output
+
+    exported_key = invoke(
+        "key",
+        "create",
+        "--config",
+        str(path),
+        "--tenant",
+        "acme",
+        "--name",
+        "audit-exporter",
+        "--models",
+        "chat",
+        "--scopes",
+        "tenant:read,audit:read",
+        "--json",
+    )
+    assert exported_key.exit_code == 0, exported_key.output
+    api_key = json.loads(exported_key.output)["api_key"]
+    other_key = invoke(
+        "key",
+        "create",
+        "--config",
+        str(path),
+        "--tenant",
+        "globex",
+        "--name",
+        "other",
+        "--models",
+        "chat",
+        "--json",
+    )
+    assert other_key.exit_code == 0, other_key.output
+
+    csv_result = invoke(
+        "audit", "export", "--config", str(path), "--format", "csv", "--tenant", "acme"
+    )
+    assert csv_result.exit_code == 0, csv_result.output
+    lines = csv_result.output.strip().splitlines()
+    assert lines[0] == ",".join(CSV_COLUMNS)
+    assert len(lines) > 1
+    assert api_key not in csv_result.output
+    assert "$argon2" not in csv_result.output
+
+    json_result = invoke(
+        "audit", "export", "--config", str(path), "--format", "json", "--tenant", "acme"
+    )
+    assert json_result.exit_code == 0, json_result.output
+    payload = json.loads(json_result.output)
+    assert payload["tenant_scope"] == "tenant_acme"
+    assert payload["count"] == len(payload["events"]) > 0
+    assert api_key not in json_result.output
+
+    target = tmp_path / "audit-export.csv"
+    file_result = invoke(
+        "audit",
+        "export",
+        "--config",
+        str(path),
+        "--format",
+        "csv",
+        "--tenant",
+        "acme",
+        "--output",
+        str(target),
+    )
+    assert file_result.exit_code == 0, file_result.output
+    assert "Exported" in file_result.output
+    assert target.read_text(encoding="utf-8").startswith(",".join(CSV_COLUMNS))
+    assert target.stat().st_mode & 0o777 == 0o600
+
+    empty = invoke(
+        "audit",
+        "export",
+        "--config",
+        str(path),
+        "--format",
+        "json",
+        "--tenant",
+        "tenant_empty",
+    )
+    assert empty.exit_code == 0, empty.output
+    empty_payload = json.loads(empty.output)
+    assert empty_payload["count"] == 0
+    assert empty_payload["events"] == []
+
+    invalid_format = invoke(
+        "audit", "export", "--config", str(path), "--format", "xml"
+    )
+    assert invalid_format.exit_code == 1
+    assert "format" in invalid_format.output
+
+    invalid_date = invoke(
+        "audit", "export", "--config", str(path), "--since", "not-a-date"
+    )
+    assert invalid_date.exit_code == 1
+
+    future = invoke(
+        "audit", "export", "--config", str(path), "--since", "2999-01-01"
+    )
+    assert future.exit_code == 1
+    assert "future" in future.output
+
+    scoped = invoke(
+        "audit",
+        "export",
+        "--config",
+        str(path),
+        "--format",
+        "json",
+        "--token-stdin",
+        input_text=api_key,
+    )
+    assert scoped.exit_code == 0, scoped.output
+    scoped_payload = json.loads(scoped.output)
+    assert scoped_payload["tenant_scope"] == "tenant_acme"
+    assert all(
+        event["resource_tenant_id"] == "tenant_acme"
+        for event in scoped_payload["events"]
+    )
+
+    cross_tenant = invoke(
+        "audit",
+        "export",
+        "--config",
+        str(path),
+        "--format",
+        "json",
+        "--tenant",
+        "tenant_globex",
+        "--token-stdin",
+        input_text=api_key,
+    )
+    assert cross_tenant.exit_code == 1
+    assert "Error:" in cross_tenant.output
+
+
 def test_cli_authenticate_requires_token(tmp_path):
     path = write_cli_config(tmp_path)
     migrate(path)

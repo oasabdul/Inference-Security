@@ -25,12 +25,13 @@ from .database import ensure_schema
 from .db_setup import run_migrations
 from .demo import run_demo
 from .errors import AuthenticationError, InvalidRequest, SecurityError, ValidationFailure
+from .export import export_audit
 from .log import configure_logging
 from .opa import OpaCliEvaluator, evaluate_with_python_fallback
 from .policy import PythonPolicyEngine
 from .scanner import scan_target
 from .service import SecurityService, build_service
-from .utils import parse_datetime
+from .utils import parse_datetime, utcnow
 
 app = typer.Typer(
     name="inference-security",
@@ -543,6 +544,57 @@ def audit_query(
             event.actor_key_id or event.actor_type,
         )
     console.print(table)
+
+
+@audit_app.command("export")
+@handle_errors
+def audit_export(
+    output_format: str = typer.Option("csv", "--format", help="Export format: csv or json."),
+    output: str | None = typer.Option(
+        None, "--output", "-o", help="Output file; stdout when omitted or '-'."
+    ),
+    tenant: str | None = typer.Option(None, "--tenant", help="Tenant ID scope."),
+    since: str | None = typer.Option(None, "--since", help="ISO 8601 lower bound."),
+    token_stdin: bool = typer.Option(
+        False,
+        "--token-stdin",
+        help="Authenticate a tenant-scoped key from stdin instead of the local admin principal.",
+    ),
+    config: str | None = typer.Option(None, "--config", "-c", help="YAML configuration path."),
+) -> None:
+    """Export redacted audit events as CSV or a JSON envelope.
+
+    The local operator is an all-tenant administrator. With --token-stdin, a
+    tenant-scoped key may export only its own tenant. Every export reuses the
+    normal audit query authorization path.
+    """
+    if output_format not in {"csv", "json"}:
+        raise InvalidRequest("--format must be csv or json", code="invalid_export_format")
+    since_dt = parse_datetime(since) if since else None
+    if since_dt is not None and since_dt > utcnow():
+        raise InvalidRequest(
+            "--since must not be in the future", code="invalid_export_window"
+        )
+    with _open_service(config) as (loaded, service):
+        if token_stdin:
+            token = sys.stdin.read().strip()
+            if not token:
+                raise AuthenticationError("No token was provided on stdin")
+            principal = service.authenticate(
+                token, source_ip="cli", request_id="cli"
+            ).principal
+        else:
+            principal = system_principal(loaded)
+        count = export_audit(
+            service,
+            principal,
+            output_format=output_format,
+            output_path=output,
+            tenant_id=tenant,
+            since=since_dt,
+        )
+    if output and output != "-":
+        typer.echo(f"Exported {count} audit event(s) to {output}")
 
 
 @app.command("scan")
