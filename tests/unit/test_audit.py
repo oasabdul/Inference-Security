@@ -180,6 +180,20 @@ def test_record_rejects_invalid_result(service):
         )
 
 
+def test_record_rejects_invalid_action(service):
+    from inference_security.errors import InvalidRequest
+
+    with pytest.raises(InvalidRequest) as exc:
+        service.audit.record(
+            actor=actor(), action="x" * 65, resource=resource(), result="success"
+        )
+    assert exc.value.code == "invalid_audit_action"
+    with pytest.raises(InvalidRequest):
+        service.audit.record(
+            actor=actor(), action="", resource=resource(), result="success"
+        )
+
+
 def test_audit_event_storage_respects_tenant_isolation(service):
     service.audit.record(
         actor=actor(),

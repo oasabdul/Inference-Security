@@ -177,6 +177,20 @@ def test_rotation_of_revoked_key_conflicts(service, tenant_factory):
         service.rotate_key(system_admin(service), result.key.key_id)
 
 
+def test_rotation_of_expired_key_conflicts(service, tenant_factory):
+    tenant_factory("tenant_acme")
+    result = create_key(service, "tenant_acme", scopes=["model:invoke"], models=["chat"])
+    with service.database.session() as session:
+        row = session.get(ApiKeyRow, result.key.key_id)
+        assert row is not None
+        row.expires_at = utcnow() - timedelta(seconds=1)
+    with pytest.raises(Conflict) as exc:
+        service.rotate_key(system_admin(service), result.key.key_id)
+    assert exc.value.code == "key_expired"
+    keys = service.list_keys(system_admin(service), tenant_id="tenant_acme")
+    assert [key.key_id for key in keys] == [result.key.key_id]
+
+
 def test_key_lifetime_validation(service, tenant_factory):
     tenant_factory("tenant_acme")
     with pytest.raises(ValidationFailure):

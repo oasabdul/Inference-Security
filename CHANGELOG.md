@@ -14,6 +14,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   query path, serialization-time redaction, atomic 0600 file writes, stdout
   support, validated formats/windows, and `--token-stdin` for tenant-scoped keys.
 
+### Changed
+
+- Expanded the offline test suite to cover rotation of an expired key and
+  rejection of malformed audit actions, without creating replacement key rows.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
