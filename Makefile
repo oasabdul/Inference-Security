@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: install lock lint format typecheck test test-all demo validate migrate scan rego build clean
+.PHONY: install lock lint format typecheck test test-all check demo validate migrate scan rego build clean
 
 install:
 	uv venv
@@ -23,6 +23,8 @@ test:
 
 test-all:
 	uv run pytest -q
+
+check: lint typecheck test
 
 demo:
 	uv run inference-security demo
