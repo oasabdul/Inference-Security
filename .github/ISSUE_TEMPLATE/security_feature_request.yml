@@ -1,0 +1,74 @@
+name: Security feature request
+description: Propose a scoped security capability, hardening change, or policy improvement.
+title: "feat(security): "
+labels: ["enhancement", "security"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for improvements that change authentication, authorization,
+        tenant isolation, audit behavior, secret handling, or scanner checks.
+
+        This project distinguishes logical control-plane isolation from physical,
+        process, and GPU isolation. Requests that imply a guarantee the code does
+        not implement should describe the enforcement point that would provide it.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or threat
+      description: What weakness, gap, or operational pain does this address? Include the attacker or operator scenario.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the smallest change that addresses the problem, including API/CLI/config surface if any.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: area
+    attributes:
+      label: Affected areas
+      options:
+        - label: Authentication or API-key lifecycle
+        - label: Tenant isolation or RBAC / OPA policy
+        - label: Audit logging, redaction, or export
+        - label: Vault or secret handling
+        - label: Scanner, Trivy, cosign, or live checks
+        - label: Deployment examples or CI
+        - label: Documentation or threat model
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Existing configuration, deployment controls, or external tools that could solve this instead.
+    validations:
+      required: false
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Security and compatibility impact
+      description: |
+        Note any effect on deny-by-default behavior, existing keys/policies,
+        migrations, or documented limitations. If the change is only a heuristic,
+        say so.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I have removed secrets, keys, hashes, prompts, and production tenant data from this request.
+          required: true
+        - label: I have read `docs/security-limitations.md` and am not asking the project to claim isolation it cannot enforce.
+          required: true
+        - label: I understand that policy changes need allow/deny tests, including cross-tenant cases.
+          required: true
