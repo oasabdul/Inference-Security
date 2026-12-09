@@ -284,9 +284,10 @@ results or guarantees. Read:
 ## Contributing
 
 Contributions are welcome. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and
-[`docs/development.md`](docs/development.md). Do not add real credentials,
-claim isolation the code does not provide, or weaken deny-by-default behavior
-without tests.
+[`docs/development.md`](docs/development.md). Current priorities and explicit
+non-goals are listed in [`docs/roadmap.md`](docs/roadmap.md). Do not add real
+credentials, claim isolation the code does not provide, or weaken
+deny-by-default behavior without tests.
 
 ## Licence
 
