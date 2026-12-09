@@ -18,6 +18,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Expanded the offline test suite to cover rotation of an expired key and
   rejection of malformed audit actions, without creating replacement key rows.
+- Clarified `key create` help and the empty `--models` validation message with
+  an example and the system-admin wildcard rule.
 
 ## [0.1.0] - 2026-11-28
 

@@ -203,6 +203,31 @@ def test_cli_key_lifecycle_authenticate_and_audit(tmp_path):
     assert "$argon2" not in dumped
 
 
+def test_cli_key_create_requires_models_with_actionable_error(tmp_path):
+    path = write_cli_config(tmp_path)
+    result = invoke(
+        "key",
+        "create",
+        "--config",
+        str(path),
+        "--tenant",
+        "acme",
+        "--name",
+        "app",
+        "--models",
+        "",
+    )
+    assert result.exit_code == 1
+    assert "At least one model must be specified with --models" in result.output
+    assert "--models chat,embeddings" in result.output
+    assert "reserved for the system administrator" in result.output
+
+    help_result = invoke("key", "create", "--help")
+    assert help_result.exit_code == 0
+    normalized = " ".join(help_result.output.split())
+    assert "at least one is required" in normalized
+
+
 def test_cli_audit_export_csv_json_scoping_and_errors(tmp_path):
     from inference_security.export import CSV_COLUMNS
 

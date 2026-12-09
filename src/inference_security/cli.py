@@ -295,9 +295,17 @@ def tenant_list(
 def key_create(
     tenant: str = typer.Option(..., "--tenant", help="Tenant ID."),
     name: str = typer.Option(..., "--name", help="Human-readable key name."),
-    models: str = typer.Option(..., "--models", help="Comma-separated model aliases."),
-    scopes: str = typer.Option("model:invoke", "--scopes", help="Comma-separated actions."),
-    expires_at: str | None = typer.Option(None, "--expires-at", help="ISO 8601 date/datetime."),
+    models: str = typer.Option(
+        ...,
+        "--models",
+        help="Comma-separated model aliases; at least one is required ('*' is system-admin only).",
+    ),
+    scopes: str = typer.Option(
+        "model:invoke", "--scopes", help="Comma-separated actions granted to the key."
+    ),
+    expires_at: str | None = typer.Option(
+        None, "--expires-at", help="ISO 8601 date/datetime; must be in the future."
+    ),
     rate_limit_rpm: int | None = typer.Option(None, "--rate-limit", min=1, help="Requests/minute."),
     config: str | None = typer.Option(None, "--config", "-c", help="YAML configuration path."),
     json_output: bool = typer.Option(False, "--json", help="Emit JSON including the one-time key."),
@@ -305,7 +313,11 @@ def key_create(
     """Create an API key and print the plaintext key exactly once."""
     model_list = _parse_csv(models)
     if not model_list:
-        raise ValidationFailure("At least one model must be specified with --models")
+        raise ValidationFailure(
+            "At least one model must be specified with --models, for example "
+            "--models chat,embeddings ('*' is reserved for the system administrator)",
+            code="missing_model_access",
+        )
     scope_list = _parse_csv(scopes)
     expiry = parse_datetime(expires_at) if expires_at else None
     with _open_service(config) as (loaded, service):
