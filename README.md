@@ -258,7 +258,8 @@ Trivy, or cosign resources. See [`docs/testing.md`](docs/testing.md).
 - **Keys rejected** — check expiry, revocation, tenant status, prefix, and
   scopes; responses intentionally do not reveal which check failed.
 
-More in [`docs/troubleshooting.md`](docs/troubleshooting.md).
+More in [`docs/troubleshooting.md`](docs/troubleshooting.md) and the
+[FAQ](docs/faq.md).
 
 ## Security
 
