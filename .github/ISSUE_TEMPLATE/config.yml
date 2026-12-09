@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/oasabdul/Inference-Security/security/advisories/new
+    about: Please report vulnerabilities privately instead of opening a public issue.
+  - name: Read the documentation
+    url: https://github.com/oasabdul/Inference-Security/tree/main/docs
+    about: Installation, configuration, API, policy, audit, and limitation docs.
+  - name: Read the security limitations
+    url: https://github.com/oasabdul/Inference-Security/blob/main/docs/security-limitations.md
+    about: What this project does and does not guarantee before filing a report.

@@ -1,0 +1,101 @@
+name: Bug report
+description: Report a reproducible defect in the service, CLI, scanner, policies, or docs.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        **Do not include API keys, Argon2 hashes, Vault values, prompts,
+        completions, or production tenant data.** Redact secrets before pasting
+        configuration, logs, or request/response bodies. For a suspected
+        vulnerability, use the private security advisory link instead of a public
+        issue.
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `inference-security version` or the commit SHA.
+      placeholder: "0.1.0 (e7814fd)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI
+        - FastAPI service
+        - Authentication / API keys
+        - Tenant isolation / RBAC
+        - OPA policy
+        - Audit logging / export
+        - Vault integration
+        - Scanner / Trivy / cosign
+        - Deployment examples
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The smallest sequence of commands or requests that triggers the bug.
+      placeholder: |
+        1. `inference-security migrate --config ...`
+        2. `inference-security tenant create ...`
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exit code, status code, error envelope code, and request_id when available.
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostics
+      description: |
+        Paste the output of `inference-security validate --config ... --json`,
+        `/health`, or `/ready`. Remove database URLs with credentials, tokens,
+        and any tenant data you do not have permission to share.
+      render: text
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, database backend, and whether OPA/Vault/Trivy/cosign are enabled.
+      placeholder: "macOS 15, Python 3.12, SQLite, OPA disabled"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I have removed secrets, keys, hashes, prompts, and production tenant data from this report.
+          required: true
+        - label: This is not a security vulnerability report (those go through the private advisory link).
+          required: true
