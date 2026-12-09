@@ -1,0 +1,13 @@
+# Optional local hooks. Install with:
+#   uvx pre-commit install
+#   uvx pre-commit run --all-files
+#
+# Hooks only touch staged files, so existing formatting is not rewritten
+# wholesale by installing this file. The repository also runs ruff in CI.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: ["--fix"]
+      - id: ruff-format

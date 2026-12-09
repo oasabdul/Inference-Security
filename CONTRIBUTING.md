@@ -29,6 +29,20 @@ uv run mypy src
 uv build
 ```
 
+### Pre-commit hooks
+
+`.pre-commit-config.yaml` runs `ruff check --fix` and `ruff format` on staged
+Python files. It is optional and not required to contribute, because CI runs the
+same lint check without modifying files. To enable it locally:
+
+```bash
+uvx pre-commit install
+uvx pre-commit run --all-files
+```
+
+The hooks format only the files you stage; they do not reformat the whole
+repository. Do not commit unrelated formatting churn in a focused change.
+
 ## What a change needs
 
 1. **Tests.** New permissions need allow and deny tests, including cross-tenant
